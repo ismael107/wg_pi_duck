@@ -1,0 +1,27 @@
+# Gerenera el hash para wireguard 
+#Si no esta instalado
+
+sudo apt install apache2-utils
+htpasswd -nbB admin TuContraseñaSegura | cut -d ":" -f 2
+
+##### Router
+# configurar ip estatica para wireguard en el router DHCP
+#hacer forwarding el el router  avanzada -> nat wg 51820 51820 UDP 192.168.1.x
+
+
+#duckcom Crear dominio en duckdns  --> https://www.duckdns.org/
+mkdir duckdns
+
+#creamos docker-compose.yml 
+docker compose -d up
+mkdir wgeasy
+
+permisos de carpeta 755
+
+wg y pihole
+
+añadir lo que falta al docker compose
+docker-compose -d up
+
+
+

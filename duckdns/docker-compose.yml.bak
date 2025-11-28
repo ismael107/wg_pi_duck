@@ -1,0 +1,17 @@
+---
+services:
+  duckdns:
+    image: lscr.io/linuxserver/duckdns:latest
+    container_name: duckdns
+    network_mode: host #optional
+    environment:
+      - PUID=0 #optional
+      - PGID=0 #optional
+      - TZ=Europe/Madrid #optional
+      - SUBDOMAINS=[dominio de la vp en duck]
+      - TOKEN=[token proporcionado por duck]
+      - UPDATE_IP=ipv4 #optional
+      - LOG_FILE=false #optional
+    volumes:
+      - /path/to/duckdns/config:/config #optional
+    restart: unless-stopped
