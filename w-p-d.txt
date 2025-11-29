@@ -19,9 +19,142 @@ mkdir wgeasy
 permisos de carpeta 755
 
 wg y pihole
+en pi-hole
+
+root@ismael:/path/to/duckdns/config# cat logrotate.conf 
+/config/duck.log {
+    rotate 5
+    size 100k
+    compress
+}
+
+
+
 
 añadir lo que falta al docker compose
 docker-compose -d up
 
 
+# listar servicios
+
+
+systemctl list-unit-files --type=service -< todos
+
+activos
+systemctl list-units --type=service --state=running
+
+correindo o no
+systemctl list-units --type=service
+
+estadi de un servicio
+
+systemctl status ssh
+
+habilitados al inicio
+
+systemctl list-unit-files --type=service | grep enabled
+
+fallidos
+
+✅ Método recomendado: Crear un servicio systemd por cada docker-compose
+
+Supongamos que tu archivo está en:
+
+/home/tuusuario/proyecto/docker-compose.yml
+
+1. Crear el servicio systemd
+
+Crea un archivo de servicio, por ejemplo:
+
+sudo nano /etc/systemd/system/mi_docker_compose.service
+
+
+Y pega esto dentro:
+
+[Unit]
+Description=Servicio Docker Compose para mi proyecto
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/tuusuario/proyecto
+ExecStart=/usr/bin/docker compose up -d
+ExecStop=/usr/bin/docker compose down
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
+
+
+⚠️ OJO: Si usas docker-compose antiguo, cambia:
+/usr/bin/docker compose → /usr/local/bin/docker-compose
+
+2. Recargar systemd para reconocer el nuevo servicio
+sudo systemctl daemon-reload
+
+3. Habilitar el servicio para que arranque automáticamente
+sudo systemctl enable mi_docker_compose.service
+
+4. Iniciar el servicio manualmente (para probar)
+sudo systemctl start mi_docker_compose.service
+
+5. Verificar que funciona
+systemctl status mi_docker_compose.service
+
+🔄 Si quieres que se reinicie automáticamente si falla
+
+Cambia en la sección [Service]:
+
+Restart=always
+RestartSec=5
+
+🎁 Opción alternativa: usar docker compose restart-policy
+
+Otra forma es añadir a cada servicio en tu docker-compose.yml:
+
+restart: always
+
+
+Esto hace que Docker arranque los contenedores automáticamente cuando Docker se inicia, pero no garantiza que el docker-compose se ejecute; solo los contenedores previamente lanzados.
+
+El método con systemd es más robusto.
+
+Archivo de servicio: root@ismael:/etc/systemd/system# cat docker-wgeasy.service 
+[Unit]
+Description=Proyecto 2 Docker Compose
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=true
+WorkingDirectory=/root/wgeasy  
+ExecStart=/usr/bin/docker compose up -d
+ExecStop=/usr/bin/docker compose down
+TimeoutStartSec=0
+
+[Install]
+WantedBy=multi-user.target
+root@ismael:/etc/systemd/system# 
+
+
+
+root@ismael:/etc/systemd/system# cat docker-duckdns.service
+[Unit]
+Description=Proyecto 1 Docker Compose
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=true
+WorkingDirectory=/root/duckdns
+ExecStart=/usr/bin/docker compose up -d
+ExecStop=/usr/bin/docker compose down
+TimeoutStartSec=0
+
+[Install]
+WantedBy=multi-user.target
+root@ismael:/etc/systemd/system# 
 
